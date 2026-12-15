@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shoot The Penguin — rescatado</title>
+<meta property="og:title" content="Shoot The Penguin">
+<meta property="og:description" content="El juego Flash original, rescatado del APK y jugable con Ruffle.">
+<link rel="icon" href="assets/icon.png">
+<style>
+  body{margin:0;background:#0b2239;display:flex;flex-direction:column;align-items:center;
+       font-family:'Segoe UI',sans-serif;color:#fff;min-height:100vh}
+  h1{font-size:20px;margin:14px 8px 4px;text-align:center}
+  p{margin:0 8px 10px;opacity:.8;font-size:14px;text-align:center}
+  #player{width:min(100vw,1100px)}
+  #player ruffle-player{width:100%;aspect-ratio:550/400}
+</style>
+<script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+</head>
+<body>
+<h1>🐧 Shoot The Penguin</h1>
+<p>El juego Flash original, rescatado del APK. Toca o haz clic para jugar.</p>
+<div id="player"></div>
+<script>
+window.RufflePlayer = window.RufflePlayer || {};
+window.addEventListener("load", () => {
+  const ruffle = window.RufflePlayer.newest();
+  const player = ruffle.createPlayer();
+  document.getElementById("player").appendChild(player);
+  player.load({ url: "assets/shoot-the-penguin.swf", autoplay: "on", unmuteOverlay: "hidden" });
+});
+</script>
+</body>
+</html>
