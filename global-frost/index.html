@@ -225,13 +225,11 @@
         let gameMode = '1P';
         let currentTurn = 'A';
         let penguins = [], bullets = [], terrain = [], particles = [], fx = [];
-        let lv = LEVELS[Math.min(level,9)-1];
-            teamAmmo = { A: [999,lv.rockets,lv.grenades,3], B: [999,lv.rockets,lv.grenades,3] };
-            shotsFired = 0;
         const LEVELS = [ {rockets:0,grenades:0,par:5},{rockets:2,grenades:0,par:4},{rockets:1,grenades:3,par:5},
             {rockets:1,grenades:3,par:5},{rockets:1,grenades:3,par:6},{rockets:1,grenades:2,par:5},
             {rockets:0,grenades:2,par:6},{rockets:1,grenades:2,par:6},{rockets:2,grenades:3,par:7} ];
         let level = 1, points = 0, shotsFired = 0;
+        let teamAmmo = { A: [999,0,0,3], B: [999,0,0,3] };
         
         let activeIdxA = 0, activeIdxB = 0;
         let selectedWeapon = 0;
@@ -319,7 +317,9 @@
             penguins = []; bullets = []; particles = []; fx = [];
             currentTurn = 'A'; shotFired = false; activeIdxA = 0; activeIdxB = 0;
             aimingDir = 0; camera.manual = false; 
-            teamAmmo = { A: [999,5,5,5], B: [999,5,5,5] };
+            let lv = LEVELS[Math.min(level,9)-1];
+            teamAmmo = { A: [999,lv.rockets,lv.grenades,3], B: [999,lv.rockets,lv.grenades,3] };
+            shotsFired = 0;
             teamWeapon = { A: 0, B: 0 }; selectedWeapon = 0; selectWeapon(0, true);
             isCharging = false; chargingByHuman = false; power = 0; settleTimer = 0;
             wind = (Math.random() - 0.5) * 0.08; 
