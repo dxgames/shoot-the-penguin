@@ -142,11 +142,12 @@
         
         // --- ASSETS ---
         const IMAGES = {
-            penguin: new Image(), angry: new Image(), downed: new Image(),
+            penguin: new Image(), penguin2: new Image(), angry: new Image(), downed: new Image(),
             bazooka: new Image(), snowball: new Image(), grenade: new Image(),
             cluster: new Image(), fragment: new Image(), missile: new Image(), bg: new Image()
         };
         IMAGES.penguin.src = 'assets/images/sprites/pinguino.png';
+        IMAGES.penguin2.src = 'assets/images/sprites/pinguino2.png';
         IMAGES.angry.src = 'assets/images/sprites/enojado.png';
         IMAGES.downed.src = 'assets/images/sprites/derribado.png'; 
         IMAGES.bazooka.src = 'assets/images/sprites/bazooka.png';
@@ -221,7 +222,13 @@
         let gameMode = '1P';
         let currentTurn = 'A';
         let penguins = [], bullets = [], terrain = [], particles = [], fx = [];
-        let teamAmmo = { A: [999,5,5,5], B: [999,5,5,5] };
+        let lv = LEVELS[Math.min(level,9)-1];
+            teamAmmo = { A: [999,lv.rockets,lv.grenades,3], B: [999,lv.rockets,lv.grenades,3] };
+            shotsFired = 0;
+        const LEVELS = [ {rockets:0,grenades:0,par:5},{rockets:2,grenades:0,par:4},{rockets:1,grenades:3,par:5},
+            {rockets:1,grenades:3,par:5},{rockets:1,grenades:3,par:6},{rockets:1,grenades:2,par:5},
+            {rockets:0,grenades:2,par:6},{rockets:1,grenades:2,par:6},{rockets:2,grenades:3,par:7} ];
+        let level = 1, points = 0, shotsFired = 0;
         
         let activeIdxA = 0, activeIdxB = 0;
         let selectedWeapon = 0;
@@ -437,6 +444,8 @@
                     
                     if(p.y > WATER_LEVEL + 50) {
                         p.state = 'dead'; p.hp = 0; playSound('no');
+                        for(let i=0;i<22;i++) fx.push({x:p.x,y:WATER_LEVEL,vx:(Math.random()-0.5)*6,vy:-Math.random()*7-2,size:2+Math.random()*3,life:30,maxLife:30,color:'rgba(160,220,255,0.9)'});
+                        if(currentTurn === 'A' && p.team === 'B') points += 100;
                     }
                 } else {
                     p.angle += 0.1; 
@@ -605,10 +614,10 @@
 
             // PINGÜINOS
             penguins.forEach(p => {
-                let flip = (p.team === 'A'); 
+                let flip = false;
                 if(p.state === 'dead') {
                     ctx.globalAlpha = 0.6;
-                    drawSpriteCentered(IMAGES.downed, p.x, p.y - 10, 30, 30, p.angle, flip); 
+                    drawSpriteCentered(p.team === 'A' ? IMAGES.penguin : IMAGES.penguin2, p.x, p.y - 12, 44, 44, p.angle, flip);
                     ctx.globalAlpha = 1;
                     return;
                 }
@@ -623,25 +632,18 @@
                     ctx.restore();
                 }
 
-                let img = IMAGES.penguin;
-                if(p.hurtTimer > 0) img = IMAGES.downed; 
-                else if(p.shootTimer > 0 || isCharging && p === getActive()) img = IMAGES.angry; 
-                
+                let img = p.team === 'A' ? IMAGES.penguin : IMAGES.penguin2;
                 let floatY = Math.sin(globalTime + p.x) * 2;
-                
-                drawSpriteCentered(img, p.x, p.y - 18 + floatY, 30, 35, 0, flip);
+                if(p.hurtTimer > 0 && Math.floor(globalTime*10)%2===0) ctx.globalAlpha = 0.55;
+                drawSpriteCentered(img, p.x, p.y - 22 + floatY, 46, 46, 0, flip);
+                ctx.globalAlpha = 1;
 
-                if(p.state !== 'dead' && p.hurtTimer <= 0) {
-                     let drawRot = flip ? -p.angle : -p.angle; 
-                     drawWeaponCentered(IMAGES.bazooka, p.x, p.y - 15 + floatY, 50, 25, drawRot, flip); 
-                }
-
-                ctx.fillStyle = "red"; ctx.fillRect(p.x-12, p.y-50 + floatY, 24, 3);
-                ctx.fillStyle = "#0f0"; ctx.fillRect(p.x-12, p.y-50 + floatY, 24 * Math.max(0, Math.min(1, p.hp/100)), 3);
+                ctx.fillStyle = "red"; ctx.fillRect(p.x-14, p.y-54 + floatY, 28, 4);
+                ctx.fillStyle = "#0f0"; ctx.fillRect(p.x-14, p.y-54 + floatY, 28 * Math.max(0, Math.min(1, p.hp/100)), 4);
                 
                 if(p === getActive()) {
                     ctx.fillStyle = p.team === 'A' ? "#00f2ff" : "#ff4444";
-                    ctx.beginPath(); ctx.moveTo(p.x, p.y-60+floatY); ctx.lineTo(p.x-5, p.y-70+floatY); ctx.lineTo(p.x+5, p.y-70+floatY); ctx.fill();
+                    ctx.beginPath(); ctx.moveTo(p.x, p.y-62+floatY); ctx.lineTo(p.x-5, p.y-72+floatY); ctx.lineTo(p.x+5, p.y-72+floatY); ctx.fill();
                 }
             });
 
@@ -715,8 +717,7 @@
 
             p.shootTimer = 120; 
             
-            let flip = (p.team === 'A');
-            let dir = flip ? 1 : -1;
+            let dir = (p.team === 'A') ? 1 : -1;
             
             let barrelLen = 30; 
             let mx = p.x + Math.cos(p.angle) * barrelLen * dir;
@@ -734,7 +735,7 @@
                 hasCollided: false
             });
             
-            playSound('fire'); 
+            shotsFired++; playSound('fire'); 
             
             power = 0; isCharging = false; chargingByHuman = false; shotFired = true; camera.manual = false;
             document.getElementById('power-bar-container').style.display = 'none';
@@ -760,7 +761,8 @@
                     if(upForce < -18) upForce = -18; 
                     p.velY += upForce;
 
-                    p.hp -= damage * force; 
+                    let dmgDone = damage * force; p.hp -= dmgDone;
+                    if(currentTurn === 'A' && p.team === 'B') points += Math.round(dmgDone * 2); 
                     if(p.hp <= 0) { 
                         p.hp = 0; 
                         if(p.state !== 'dead') { p.state = 'dead'; playSound('no'); }
@@ -815,6 +817,7 @@
             let el = document.getElementById('turn-indicator');
             if(gameMode === '2P') el.innerText = currentTurn === 'A' ? "🔵 TURNO AZUL" : "🔴 TURNO ROJO";
             else el.innerText = currentTurn === 'A' ? "TU TURNO" : "TURNO CPU";
+            el.innerText += ' · NIVEL ' + level + ' · PAR ' + LEVELS[Math.min(level,9)-1].par + ' · TIROS ' + shotsFired + ' · ' + points + ' PTS';
             el.style.borderColor = currentTurn === 'A' ? "#00f2ff" : "#ff4444";
             el.style.color = currentTurn === 'A' ? "#00f2ff" : "#ff4444";
             updateWindUI();
@@ -895,7 +898,7 @@
             }
 
             if(winner) {
-                if(gameMode === '1P') { if(winner === 'A') record.cpuWins++; else record.cpuLosses++; }
+                if(gameMode === '1P') { if(winner === 'A') { record.cpuWins++; if(shotsFired <= LEVELS[Math.min(level,9)-1].par) points += 250; level = Math.min(9, level+1); } else record.cpuLosses++; }
                 else { if(winner === 'A') record.blueWins++; else record.redWins++; }
                 saveRecord();
             }
