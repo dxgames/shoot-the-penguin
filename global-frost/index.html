@@ -167,7 +167,10 @@
             bored1: new Audio('dialogues/aburrido1.mp3'),
             bored2: new Audio('dialogues/aburrido2.mp3'),
             bored3: new Audio('dialogues/aburrido3.mp3'),
-            no: new Audio('dialogues/No.mp3')
+            no: new Audio('dialogues/No.mp3'),
+            bola: new Audio('dialogues/bola.mp3'), granadaS: new Audio('dialogues/granada.mp3'),
+            cohete: new Audio('dialogues/cohete.mp3'), explosion: new Audio('dialogues/explosion.mp3'),
+            splash: new Audio('dialogues/splash.mp3'), tick: new Audio('dialogues/tick.mp3')
         };
         Object.values(AUDIO).forEach(s => { s.load(); s.volume = 0.8; });
         
@@ -443,7 +446,7 @@
                     if(p.y > tY && p.velY > 0 && tY < 90000) { p.y = tY; p.velY = 0; }
                     
                     if(p.y > WATER_LEVEL + 50) {
-                        p.state = 'dead'; p.hp = 0; playSound('no');
+                        p.state = 'dead'; p.hp = 0; playSound('splash');
                         for(let i=0;i<22;i++) fx.push({x:p.x,y:WATER_LEVEL,vx:(Math.random()-0.5)*6,vy:-Math.random()*7-2,size:2+Math.random()*3,life:30,maxLife:30,color:'rgba(160,220,255,0.9)'});
                         if(currentTurn === 'A' && p.team === 'B') points += 100;
                     }
@@ -623,8 +626,8 @@
                 }
                 
                 if(p === getActive() && !shotFired) {
-                    ctx.save(); ctx.translate(p.x, p.y - 15);
-                    if(!flip) ctx.scale(-1, 1); 
+                    ctx.save(); ctx.translate(p.x + (p.team==='A'?16:-16), p.y - 30);
+                    if(p.team==='B') ctx.scale(-1, 1); 
                     ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, 150, p.angle - 0.15, p.angle + 0.15); 
                     ctx.fillStyle = "rgba(255, 0, 0, 0.15)"; ctx.fill();
                     ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(p.angle)*200, Math.sin(p.angle)*200);
@@ -719,9 +722,9 @@
             
             let dir = (p.team === 'A') ? 1 : -1;
             
-            let barrelLen = 30; 
-            let mx = p.x + Math.cos(p.angle) * barrelLen * dir;
-            let my = (p.y - 15) + Math.sin(p.angle) * barrelLen; 
+            let barrelLen = 34;
+            let mx = p.x + dir*16 + Math.cos(p.angle) * barrelLen * dir;
+            let my = (p.y - 30) + Math.sin(p.angle) * barrelLen; 
 
             let speed = power * 1.5;
             let vx = Math.cos(p.angle) * speed * dir;
@@ -735,13 +738,13 @@
                 hasCollided: false
             });
             
-            shotsFired++; playSound('fire'); 
+            shotsFired++; playSound(selectedWeapon===1?'cohete':selectedWeapon===2?'granadaS':selectedWeapon===0?'bola':'fire'); 
             
             power = 0; isCharging = false; chargingByHuman = false; shotFired = true; camera.manual = false;
             document.getElementById('power-bar-container').style.display = 'none';
         }
 
-        function createExplosion(x, y, radius, damage, knockbackMulti) {
+        function createExplosion(x, y, radius, damage, knockbackMulti) { playSound('explosion');
             let hitAnyone = false;
             penguins.forEach(p => {
                 if(p.state === 'dead') return;
