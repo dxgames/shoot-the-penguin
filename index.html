@@ -3,26 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shoot The Penguin — Rescate DX GAMES</title>
-<meta property="og:title" content="Shoot The Penguin">
-<meta property="og:description" content="El juego Flash original, rescatado del APK y jugable con Ruffle. Rescate gratuito de DX GAMES.">
+<title>Shoot The Penguin — Tributo DX GAMES</title>
 <link rel="icon" href="assets/icon.png">
 <style>
-  html,body{margin:0;padding:0;background:#0b2239;height:100%;overflow:hidden}
+  html,body{margin:0;padding:0;background:#000;height:100%;overflow:hidden}
   #player{width:100vw;height:100vh}
   #player ruffle-player{width:100%;height:100%}
   #fs{position:fixed;right:12px;bottom:12px;z-index:10;border:none;cursor:pointer;
-      background:rgba(11,34,57,.75);color:#fff;font-size:22px;line-height:1;
+      background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:1;
       padding:10px 14px;border-radius:12px}
-  #aviso{position:fixed;left:12px;bottom:12px;z-index:10;max-width:min(70vw,520px);
-      background:rgba(11,34,57,.65);color:#dbeafe;font-family:'Segoe UI',sans-serif;
-      font-size:12px;padding:8px 10px;border-radius:10px}
 </style>
 <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
 </head>
 <body>
 <div id="player"></div>
-<div id="aviso">Rescate gratuito de <strong>DX GAMES</strong>, sin monetizar. El juego pertenece a su creador original; si eres el creador, contáctanos y te lo devolvemos o retiramos esta copia.</div>
 <button id="fs" title="Pantalla completa">⛶</button>
 <script>
 window.RufflePlayer = window.RufflePlayer || {};
@@ -30,7 +24,8 @@ window.addEventListener("load", () => {
   const ruffle = window.RufflePlayer.newest();
   const player = ruffle.createPlayer();
   document.getElementById("player").appendChild(player);
-  player.load({ url: "assets/shoot-the-penguin.swf", autoplay: "on", unmuteOverlay: "hidden" });
+  player.load({ url: "assets/shoot-the-penguin-tributo.swf", autoplay: "on",
+                unmuteOverlay: "hidden", scale: "exactFit", letterbox: "off" });
 });
 document.getElementById("fs").addEventListener("click", () => {
   const el = document.documentElement;
